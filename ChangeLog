@@ -1,3 +1,8 @@
+2026.12.01, v4.7.1
+
+feature:
+- 4e05578 redzip: fat: split to directories
+
 2026.12.01, v4.7.0
 
 feature:
