@@ -10,9 +10,9 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip, tar, tar.gz archives and FAT images as it is regular files and directories.
+Work with zip, tar, tar.gz, rar archives and FAT images as it is regular files and directories.
 
-Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/hello.tar/file.txt` and `/home/user/hello.tar.gz/file.txt`.
+Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/hello.tar/file.txt` and `/home/user/hello.tar.gz/file.txt` and `/home/user/hello.rar/file.txt`.
 
 ## Install
 
@@ -294,6 +294,37 @@ await remove(tarGzPath);
 The archive has to exist already. Tar has no index and no in-place changes, so reading one
 entry streams the archive from the start, and every `write` or `remove` rebuilds the whole
 archive. Read through [`tar-stream`](https://github.com/mafintosh/tar-stream).
+
+## rar archives
+
+A path containing a `.rar` file works the same way a path containing a `.zip` file does, for
+every function above: `read`, `readSize`, `readStat`, `write`, `remove`, `list`. Unlike
+read-only RAR tools, `write` and `remove` are supported too.
+
+#### Example
+
+```js
+import {Readable} from 'node:stream';
+import {
+    read,
+    write,
+    remove,
+} from 'redzip';
+import pullout from 'pullout';
+
+const path = '/home/coderaiser/hello.rar/hello.txt';
+
+await write(path, Readable.from('hello'));
+await pullout(await read(path));
+// returns
+'hello';
+
+await remove(path);
+```
+
+The archive has to exist already. `mode` is synthesized (`0o644` for files, `0o755` for
+directories), and every `write` or `remove` rebuilds the whole archive in memory. Read and
+written through [`@bitplane/rars`](https://www.npmjs.com/package/@bitplane/rars).
 
 ## Related
 
