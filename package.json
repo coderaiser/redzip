@@ -48,7 +48,7 @@
     "madrun": "^13.0.0",
     "memfs": "^4.2.1",
     "nodemon": "^3.0.1",
-    "pullout": "^5.0.1",
+    "pullout": "^6.1.0",
     "putout": "^42.0.12",
     "redlint": "^6.1.1",
     "superc8": "^12.0.0",
