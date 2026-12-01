@@ -10,9 +10,9 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip archives and FAT images as it is regular files and directories.
+Work with zip, tar, tar.gz archives and FAT images as it is regular files and directories.
 
-Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`.
+Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/hello.tar/file.txt` and `/home/user/hello.tar.gz/file.txt`.
 
 ## Install
 
@@ -261,6 +261,39 @@ cards, and USB sticks formatted "FAT"), read and written through
 streams entries one at a time, every `write` or `remove` against a `.fat` path reads the whole
 image into memory, changes it, and writes the whole image back — fine for a floppy-sized
 image, slow for a multi-gigabyte one.
+
+## tar and tar.gz archives
+
+A path containing a `.tar` or `.tar.gz` file works the same way a path containing a `.zip` file does, for
+every function above: `read`, `readSize`, `readStat`, `write`, `remove`, `list`. Detection is
+by the `.tar` or `.tar.gz` extension in the path.
+
+#### Example
+
+```js
+import {Readable} from 'node:stream';
+import {
+    read,
+    write,
+    remove,
+} from 'redzip';
+import pullout from 'pullout';
+
+const tarPath = '/home/coderaiser/hello.tar/hello.txt';
+const tarGzPath = '/home/coderaiser/hello.tar.gz/hello.txt';
+
+await write(tarPath, Readable.from('hello'));
+await pullout(await read(tarPath));
+// returns
+'hello';
+
+await write(tarGzPath, Readable.from('hello'));
+await remove(tarGzPath);
+```
+
+The archive has to exist already. Tar has no index and no in-place changes, so reading one
+entry streams the archive from the start, and every `write` or `remove` rebuilds the whole
+archive. Read through [`tar-stream`](https://github.com/mafintosh/tar-stream).
 
 ## Related
 
