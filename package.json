@@ -29,6 +29,7 @@
   "dependencies": {
     "@cloudcmd/formatify": "^3.0.0",
     "@cloudcmd/sortify": "^3.1.0",
+    "fatfs-wasm": "^4.0.0",
     "format-io": "^2.0.0",
     "once": "^1.4.0",
     "pipe-io": "^4.0.1",
@@ -36,6 +37,7 @@
     "readzip": "^3.0.0",
     "totalist": "^3.0.1",
     "trammel": "^6.0.0",
+    "try-catch": "^4.1.1",
     "try-to-catch": "^4.0.4",
     "wraptile": "^3.0.0",
     "yauzl": "^3.1.2",
@@ -61,7 +63,8 @@
     "readify",
     "file",
     "folder",
-    "zip"
+    "zip",
+    "fat"
   ],
   "engines": {
     "node": ">=22"

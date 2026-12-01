@@ -1,5 +1,5 @@
 {
-    "checkCoverage": false,
+    "checkCoverage": true,
     "all": true,
     "exclude": [
         "**/*.spec.js",

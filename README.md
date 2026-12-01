@@ -10,7 +10,9 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip archives as it is regular files and directories.
+Work with zip archives and FAT images as it is regular files and directories.
+
+Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`.
 
 ## Install
 
@@ -225,6 +227,36 @@ await list(dirPath);
     '/Users/coderaiser/hello.zip/hello/world.txt',
 ];
 ```
+
+## FAT images
+
+A path containing a `.fat` file works the same way a path containing a `.zip` file does, for
+every function above: `read`, `readSize`, `readStat`, `write`, `remove`, `list`. Detection is
+by the `.fat` extension in the path, the same way `.zip` is detected today.
+
+#### Example
+
+```js
+import {read, write, remove} from 'redzip';
+import {Readable} from 'node:stream';
+import pullout from 'pullout';
+
+const path = '/home/coderaiser/disk.fat/hello.txt';
+
+await write(path, Readable.from('hello'));
+await pullout(await read(path));
+// returns
+'hello';
+
+await remove(path);
+```
+
+A `.fat` image holds a real FAT12/FAT16/FAT32 filesystem (the kind used on floppy disks, SD
+cards, and USB sticks formatted "FAT"), read and written through
+[`fatfs-wasm`](https://github.com/parkertomatoes/fatfs-wasm). Unlike the zip backend, which
+streams entries one at a time, every `write` or `remove` against a `.fat` path reads the whole
+image into memory, changes it, and writes the whole image back — fine for a floppy-sized
+image, slow for a multi-gigabyte one.
 
 ## Related
 
