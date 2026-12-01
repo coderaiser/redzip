@@ -237,8 +237,12 @@ by the `.fat` extension in the path, the same way `.zip` is detected today.
 #### Example
 
 ```js
-import {read, write, remove} from 'redzip';
 import {Readable} from 'node:stream';
+import {
+    read,
+    write,
+    remove,
+} from 'redzip';
 import pullout from 'pullout';
 
 const path = '/home/coderaiser/disk.fat/hello.txt';
