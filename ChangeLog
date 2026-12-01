@@ -1,3 +1,8 @@
+2026.12.01, v4.8.0
+
+feature:
+- ba7e958 redzip: add tar and tar.gz support
+
 2026.12.01, v4.7.1
 
 feature:
