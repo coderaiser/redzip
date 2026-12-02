@@ -1,3 +1,8 @@
+2026.12.02, v4.10.1
+
+fix:
+- d46b9b4 redzip: fat: error handling
+
 2026.12.02, v4.10.0
 
 feature:
