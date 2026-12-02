@@ -10,9 +10,9 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip, tar, tar.gz, rar archives and FAT images as it is regular files and directories.
+Work with zip, tar, tar.gz, tar.bz2, rar archives and FAT images as it is regular files and directories.
 
-Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/hello.tar/file.txt` and `/home/user/hello.tar.gz/file.txt` and `/home/user/hello.rar/file.txt`.
+Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt` and `/home/user/hello.rar/file.txt`.
 
 ## Install
 
@@ -156,6 +156,7 @@ When you need to save `string`, or `Buffer` use [Readable.from](https://nodejs.o
   - `unzip` - unzip file content before writing
   - `mode` - set permissions mode (optional)
   - `date` - date of modication
+  - `limit` - max size in bytes of the content buffered in memory, `100MB` by default; throws `EFBIG` when exceeded (used by `.fat` and `.tar.bz2` paths)
 
 #### Example
 
@@ -262,11 +263,11 @@ streams entries one at a time, every `write` or `remove` against a `.fat` path r
 image into memory, changes it, and writes the whole image back — fine for a floppy-sized
 image, slow for a multi-gigabyte one.
 
-## tar and tar.gz archives
+## tar, tar.gz and tar.bz2 archives
 
-A path containing a `.tar` or `.tar.gz` file works the same way a path containing a `.zip` file does, for
+A path containing a `.tar`, `.tar.gz` or `.tar.bz2` file works the same way a path containing a `.zip` file does, for
 every function above: `read`, `readSize`, `readStat`, `write`, `remove`, `list`. Detection is
-by the `.tar` or `.tar.gz` extension in the path.
+by the `.tar`, `.tar.gz` or `.tar.bz2` extension in the path.
 
 #### Example
 
@@ -281,6 +282,7 @@ import pullout from 'pullout';
 
 const tarPath = '/home/coderaiser/hello.tar/hello.txt';
 const tarGzPath = '/home/coderaiser/hello.tar.gz/hello.txt';
+const tarBz2Path = '/home/coderaiser/hello.tar.bz2/hello.txt';
 
 await write(tarPath, Readable.from('hello'));
 await pullout(await read(tarPath));
@@ -289,11 +291,27 @@ await pullout(await read(tarPath));
 
 await write(tarGzPath, Readable.from('hello'));
 await remove(tarGzPath);
+
+await write(tarBz2Path, Readable.from('hello'));
+await pullout(await read(tarBz2Path));
+// returns
+'hello';
 ```
 
 The archive has to exist already. Tar has no index and no in-place changes, so reading one
 entry streams the archive from the start, and every `write` or `remove` rebuilds the whole
 archive. Read through [`tar-stream`](https://github.com/mafintosh/tar-stream).
+
+Reading `.tar.bz2` streams through [`unbzip2-stream`](https://github.com/regular/unbzip2-stream).
+No maintained package compresses bzip2 as a stream, so `write` and `remove` on a `.tar.bz2`
+buffer the rebuilt, uncompressed tar in memory and compress it once with
+[`bzip2-wasm`](https://github.com/misterhat/bzip2-wasm). The buffer is limited to `100MB`
+by default: past it the call throws an error with `code: 'EFBIG'`. Pass `{limit}` in `write`
+options to change it.
+
+`.fat` writes are limited the same way: the content passed to `write` is buffered in memory
+before it is written to the image, so it can not be larger than `options.limit` (`100MB` by
+default, error `code: 'EFBIG'`).
 
 ## rar archives
 
