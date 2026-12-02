@@ -1,3 +1,11 @@
+2026.12.02, v4.9.1
+
+fix:
+- 5421c96 redzip: vfs: read: wrap fat/tar/rar file content in a pipeable stream
+
+feature:
+- 792e267 redzip: add tar.bz2 support
+
 2026.12.02, v4.9.0
 
 feature:
