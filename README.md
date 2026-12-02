@@ -10,7 +10,7 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip, tar, tar.gz, tar.bz2, rar archives and FAT images as it is regular files and directories.
+Work with zip, tar, tar.gz, tar.bz2, rar archives and FAT images (`.img`, `.fat`) as it is regular files and directories.
 
 Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt` and `/home/user/hello.rar/file.txt`.
 
