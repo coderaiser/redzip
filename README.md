@@ -10,9 +10,9 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip, tar, tar.gz, tar.bz2, rar archives and FAT images (`.img`, `.fat`) as it is regular files and directories.
+Work with zip, tar, tar.gz, tar.bz2, rar archives and FAT or ext2/3/4 images (`.img`, `.fat`, `.ext2`) as it is regular files and directories.
 
-Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt` and `/home/user/hello.rar/file.txt`.
+Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/disk.ext2/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt` and `/home/user/hello.rar/file.txt`.
 
 ## Install
 
@@ -263,6 +263,48 @@ streams entries one at a time, every `write` or `remove` against a `.fat` path r
 image into memory, changes it, and writes the whole image back — fine for a floppy-sized
 image, slow for a multi-gigabyte one.
 
+## ext2, ext3 and ext4 images
+
+A path containing an `.ext2` file works the same way a path containing a `.zip` file does, for
+every function above: `read`, `readSize`, `readStat`, `write`, `remove`, `list`. Detection is
+by the `.ext2` extension in the path, the same way `.zip` is detected today. Despite the
+extension name, the image can hold an ext2, ext3 or ext4 filesystem — all three are read and
+written through the same [`ext2fs`](https://github.com/balena-io-modules/node-ext2fs) library.
+
+#### Example
+
+```js
+import {Readable} from 'node:stream';
+import {
+    read,
+    write,
+    remove,
+} from 'redzip';
+import pullout from 'pullout';
+
+const path = '/home/coderaiser/disk.ext2/hello.txt';
+
+await write(path, Readable.from('hello'));
+await pullout(await read(path));
+// returns
+'hello';
+
+await remove(path);
+```
+
+Unlike `.fat`, an `.ext2` path is not read and rewritten whole on every `write` or `remove`:
+`ext2fs` mounts the image and performs the change directly against it, so an `.ext2` image can
+be far larger than a `.fat` one without every write becoming slower.
+
+## FAT or ext2/3/4 images with a `.img` extension
+
+A `.img` extension does not say by itself which filesystem the image holds, so a path
+containing a `.img` file is tried as a FAT image first; if the image does not hold a FAT
+filesystem, it is tried again as an ext2, ext3 or ext4 image. Any other error from the FAT
+attempt (a missing path inside an image that is genuinely FAT, say) is not masked by this
+fallback and is thrown as-is. Detection costs an extra mount attempt the first time a `.img`
+path is used, compared to naming the image `.fat` or `.ext2` directly.
+
 ## tar, tar.gz and tar.bz2 archives
 
 A path containing a `.tar`, `.tar.gz` or `.tar.bz2` file works the same way a path containing a `.zip` file does, for
@@ -309,9 +351,9 @@ buffer the rebuilt, uncompressed tar in memory and compress it once with
 by default: past it the call throws an error with `code: 'EFBIG'`. Pass `{limit}` in `write`
 options to change it.
 
-`.fat` writes are limited the same way: the content passed to `write` is buffered in memory
-before it is written to the image, so it can not be larger than `options.limit` (`100MB` by
-default, error `code: 'EFBIG'`).
+`.fat` and `.ext2` writes are limited the same way: the content passed to `write` is buffered
+in memory before it is written to the image, so it can not be larger than `options.limit`
+(`100MB` by default, error `code: 'EFBIG'`).
 
 ## rar archives
 
