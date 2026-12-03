@@ -1,3 +1,8 @@
+2026.12.03, v4.11.0
+
+feature:
+- 015d1c2 redzip: add ext2/ext3/ext4 backend
+
 2026.12.02, v4.10.1
 
 fix:
