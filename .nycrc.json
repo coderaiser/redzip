@@ -5,6 +5,8 @@
         "**/*.spec.js",
         "**/*.config.*",
         "**/fixture",
+        "**/fixture/**",
+        "**/test/**",
         ".*.{js,mjs}",
         "coverage",
         "test"
