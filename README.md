@@ -10,9 +10,9 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip, tar, tar.gz, tar.bz2, rar archives and FAT or ext2/3/4 images (`.img`, `.fat`, `.ext2`) as it is regular files and directories.
+Work with zip, tar, tar.gz, tar.bz2, and rar archives. Work with FAT and ext2/3/4 images (`.img`, `.fat`, `.ext2`). Work with a Dropbox account (`.dropbox`). Use each one like a regular file or a regular directory.
 
-Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/disk.ext2/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt` and `/home/user/hello.rar/file.txt`.
+Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/disk.ext2/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt`, `/home/user/hello.rar/file.txt`, and `/home/user/work.dropbox/file.txt`.
 
 ## Install
 
@@ -385,6 +385,65 @@ await remove(path);
 The archive has to exist already. `mode` is synthesized (`0o644` for files, `0o755` for
 directories), and every `write` or `remove` rebuilds the whole archive in memory. Read and
 written through [`@bitplane/rars`](https://www.npmjs.com/package/@bitplane/rars).
+
+## Dropbox
+
+A path with a `.dropbox` file in it works like a path with a `.zip` file in it. Use `read`,
+`readSize`, `readStat`, `write`, `remove`, and `list` the same way for both.
+
+The `.dropbox` file is the mount point. It holds one access token, as JSON:
+
+```json
+{
+    "token": "sl.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+```
+
+#### Example
+
+```js
+import {Readable} from 'node:stream';
+import {
+    read,
+    write,
+    remove,
+} from 'redzip';
+import pullout from 'pullout';
+
+const path = '/home/coderaiser/work.dropbox/Photos/hello.txt';
+
+await write(path, Readable.from('hello'));
+await pullout(await read(path));
+// returns
+'hello';
+
+await remove(path);
+```
+
+Get a token from the [Dropbox App Console](https://www.dropbox.com/developers/apps):
+
+1. Create an app. Choose "Scoped access".
+2. Turn on these permissions: `files.metadata.read`, `files.content.read`,
+   `files.content.write`.
+3. Open "OAuth 2 → Generated access token". Click "Generate".
+
+A token made this way expires after a few hours, unless your app type gives you a
+no-expiration option. For a long-running setup, use the OAuth refresh-token flow instead.
+Store the resulting access token in the `.dropbox` file.
+
+Follow these rules:
+
+- The `.dropbox` file holds a plain-text secret. Set its permissions to `600`. `redzip`
+  does not change them for you.
+- Dropbox has no per-file stat call. `readStat` and `read` list the parent folder first.
+  `readSize` and `list` walk a folder one level at a time — one request per folder.
+- Names match case-sensitively. Dropbox itself does not.
+- A path cannot open an archive that sits inside a Dropbox path
+  (`work.dropbox/a.zip/b.txt`). `redzip` does not support this.
+- When a path holds two markers, the first one wins. The rest of the path stays as plain
+  text under that first marker. `redzip` does not look for a second marker inside it.
+- To copy a file from one account to another, read it from one `.dropbox` path. Write it to
+  the other `.dropbox` path. There is no direct server-side copy.
 
 ## Related
 
