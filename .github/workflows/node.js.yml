@@ -26,7 +26,10 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: bun i -f --no-save
-      - run: npm run fix:lint
+      - name: Lint AI
+        uses: coderaiser/ningen@v1
+      - name: Lint
+        run: npm run fix:lint
       - run: npm run coverage
       - run: npm run report
       - name: Coveralls
