@@ -10,9 +10,9 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip, tar, tar.gz, tar.bz2, and rar archives. Work with FAT and ext2/3/4 images (`.img`, `.fat`, `.ext2`). Work with a Dropbox account (`.dropbox`). Use each one like a regular file or a regular directory.
+Work with zip, tar, tar.gz, tar.bz2, and rar archives. Work with FAT and ext2/3/4 images (`.img`, `.fat`, `.ext2`). Work with a Dropbox account (`.dropbox`). Work with a Google Drive account (`.gdrive`). Use each one like a regular file or a regular directory.
 
-Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/disk.ext2/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt`, `/home/user/hello.rar/file.txt`, and `/home/user/work.dropbox/file.txt`.
+Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/disk.ext2/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt`, `/home/user/hello.rar/file.txt`, `/home/user/work.dropbox/file.txt`, and `/home/user/work.gdrive/file.txt`.
 
 ## Install
 
@@ -444,6 +444,78 @@ Follow these rules:
   text under that first marker. `redzip` does not look for a second marker inside it.
 - To copy a file from one account to another, read it from one `.dropbox` path. Write it to
   the other `.dropbox` path. There is no direct server-side copy.
+
+## Google Drive
+
+A path with a `.gdrive` file in it works like a path with a `.zip` file in it. Use `read`,
+`readSize`, `readStat`, `write`, `remove`, and `list` the same way for both.
+
+The `.gdrive` file is the mount point. It holds an OAuth client and a refresh token, as JSON:
+
+```json
+{
+    "client_id": "123456789.apps.googleusercontent.com",
+    "client_secret": "GOCSPX-xxxxxxxxxxxxxxxx",
+    "refresh_token": "1//0xxxxxxxxxxxxxxxxxxxx"
+}
+```
+
+#### Example
+
+```js
+import {Readable} from 'node:stream';
+import {
+    read,
+    write,
+    remove,
+} from 'redzip';
+import pullout from 'pullout';
+
+const path = '/home/coderaiser/work.gdrive/Docs/hello.txt';
+
+await write(path, Readable.from('hello'));
+await pullout(await read(path));
+// returns
+'hello';
+
+await remove(path);
+```
+
+Get the three values:
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), make a project.
+   Turn on the "Google Drive API".
+2. Configure the OAuth consent screen. Publish the app ("In production"). A refresh token
+   from an app in "Testing" status expires after seven days.
+3. Make an OAuth client ID of type "Web application". Add
+   `https://developers.google.com/oauthplayground` as an authorized redirect URI.
+4. Open the [OAuth 2.0 Playground](https://developers.google.com/oauthplayground). Click the
+   gear icon. Select "Use your own OAuth credentials". Enter the client ID and the client secret.
+5. Select the scope `https://www.googleapis.com/auth/drive`. Click "Authorize APIs".
+6. Click "Exchange authorization code for tokens". Copy the refresh token.
+
+Follow these rules:
+
+- The `.gdrive` file holds plain-text secrets. Set its permissions to `600`. `redzip`
+  does not change them for you.
+- Drive uses IDs, not paths. `redzip` finds an entry with one request for each path
+  segment. `readSize` and `list` walk a folder one level at a time.
+- Names match case-sensitively. Drive itself does not.
+- Drive allows two entries with one name in one folder. `redzip` throws `EEXIST` for such a path.
+- A native Google file (Docs, Sheets, shortcut) shows in a list with size `0`. `read` and
+  `write` throw `ENOTSUP` for it.
+- `write` needs an existing parent folder. It does not make parent folders.
+  Make a folder first: `write(path)` with no stream.
+- `remove` moves the entry to the trash. It does not delete the entry for good.
+- Only "My Drive" is supported. Shared drives and "Shared with me" are not.
+- A path cannot open an archive that sits inside a Google Drive path
+  (`work.gdrive/a.zip/b.txt`). `redzip` does not support this.
+- When a path holds two markers, the first one wins. The rest of the path stays as plain
+  text under that first marker. `redzip` does not look for a second marker inside it.
+- `redzip` keeps up to 100 clients in memory, one for each set of credentials. The oldest
+  client leaves first. A client gets a new access token when the old one expires.
+- To copy a file from one account to another, read it from one `.gdrive` path. Write it to
+  the other `.gdrive` path. There is no direct server-side copy.
 
 ## Related
 
