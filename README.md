@@ -17,8 +17,76 @@ Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.f
 ## Install
 
 ```
-npm i redzip
+npm i redzip -g
 ```
+
+## CLI
+
+### Usage
+
+```
+Usage: redzip [command] [path]
+
+Commands: 
+   read [path]    read a file, or list a directory, inside or outside an archive
+   write [path]   write stdin to [path]
+   remove [path]  remove [path]
+   connect [path] run OAuth for an existing .dropbox/.gdrive file, in place
+
+Options: 
+   --help, -h     show help
+   --version, -v  show version
+```
+
+`read`, `write` and `remove` work both on plain paths and on paths inside an archive, the
+same way the rest of this README does:
+
+```
+redzip read hello.zip/a.txt
+cat package.json | redzip write hello.tar/abc/readme.txt
+redzip remove hello.rar/abc/readme.txt
+```
+
+`write` cannot create an archive that does not already exist — `hello.tar`, `hello.zip` and
+`hello.rar` themselves have to exist first; only paths *inside* an existing archive are
+created or overwritten.
+
+### Examples
+
+`connect` fills in a `.dropbox`/`.gdrive` file you've already started. Create the file first
+with your own app's credentials — Dropbox doesn't allow a shared app key (every connection
+would compete for the same rate limit), so there's no default to fall back on:
+
+```
+echo '{"client_id": "your-dropbox-app-key"}' > hello.dropbox
+redzip connect hello.dropbox
+```
+
+`connect` opens your browser for the provider's consent screen, catches the redirect on
+`http://localhost:1337` (override with `REDZIP_PORT`), and writes the resulting
+`refresh_token` into `hello.dropbox` itself — your `client_id` stays, nothing else is
+overwritten. Register your own app once per provider:
+
+- Dropbox: [dropbox.com/developers/apps](https://www.dropbox.com/developers/apps), "Scoped access", redirect URI `http://localhost:1337/`.
+- Google Drive: [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials), "Desktop app" OAuth client — a `.gdrive` file needs both `client_id` and `client_secret`:
+
+```
+echo '{"client_id": "...", "client_secret": "..."}' > world.gdrive
+redzip connect world.gdrive
+```
+
+Running `connect` over SSH, on a VPS with no browser: `connect` always prints the
+authorization URL to the console, so copy it into a browser on your own machine even if
+nothing opens automatically. Before running `connect`, forward the callback port over the
+same SSH connection, so your browser's redirect reaches the VPS:
+
+```
+ssh -L 1337:localhost:1337 user@your-vps
+```
+
+(match the port to `REDZIP_PORT` if you set one). Then run `redzip connect hello.dropbox` on
+the VPS as usual, and open the printed URL on your laptop.
+
 
 ## API
 
@@ -516,79 +584,6 @@ Follow these rules:
   client leaves first. A client gets a new access token when the old one expires.
 - To copy a file from one account to another, read it from one `.gdrive` path. Write it to
   the other `.gdrive` path. There is no direct server-side copy.
-
-## CLI
-
-### Install
-
-```
-npm i redzip -g
-```
-
-### Usage
-
-```
-Usage: redzip <command> <path>
-
-Commands: 
-   read <path>    read a file, or list a directory, inside or outside an archive
-   write <path>   write stdin to <path>
-   remove <path>  remove <path>
-   connect <path> run OAuth for an existing .dropbox/.gdrive file, in place
-
-Options: 
-   --help, -h     show help
-   --version, -v  show version
-```
-
-`read`, `write` and `remove` work both on plain paths and on paths inside an archive, the
-same way the rest of this README does:
-
-```
-redzip read hello.zip/a.txt
-cat package.json | redzip write hello.tar/abc/readme.txt
-redzip remove hello.rar/abc/readme.txt
-```
-
-`write` cannot create an archive that does not already exist — `hello.tar`, `hello.zip` and
-`hello.rar` themselves have to exist first; only paths *inside* an existing archive are
-created or overwritten.
-
-### Examples
-
-`connect` fills in a `.dropbox`/`.gdrive` file you've already started. Create the file first
-with your own app's credentials — Dropbox doesn't allow a shared app key (every connection
-would compete for the same rate limit), so there's no default to fall back on:
-
-```
-echo '{"client_id": "your-dropbox-app-key"}' > hello.dropbox
-redzip connect hello.dropbox
-```
-
-`connect` opens your browser for the provider's consent screen, catches the redirect on
-`http://localhost:1337` (override with `REDZIP_PORT`), and writes the resulting
-`refresh_token` into `hello.dropbox` itself — your `client_id` stays, nothing else is
-overwritten. Register your own app once per provider:
-
-- Dropbox: [dropbox.com/developers/apps](https://www.dropbox.com/developers/apps), "Scoped access", redirect URI `http://localhost:1337/`.
-- Google Drive: [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials), "Desktop app" OAuth client — a `.gdrive` file needs both `client_id` and `client_secret`:
-
-```
-echo '{"client_id": "...", "client_secret": "..."}' > world.gdrive
-redzip connect world.gdrive
-```
-
-Running `connect` over SSH, on a VPS with no browser: `connect` always prints the
-authorization URL to the console, so copy it into a browser on your own machine even if
-nothing opens automatically. Before running `connect`, forward the callback port over the
-same SSH connection, so your browser's redirect reaches the VPS:
-
-```
-ssh -L 1337:localhost:1337 user@your-vps
-```
-
-(match the port to `REDZIP_PORT` if you set one). Then run `redzip connect hello.dropbox` on
-the VPS as usual, and open the printed URL on your laptop.
 
 ## Related
 
