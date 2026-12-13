@@ -87,7 +87,6 @@ ssh -L 1337:localhost:1337 user@your-vps
 (match the port to `REDZIP_PORT` if you set one). Then run `redzip connect hello.dropbox` on
 the VPS as usual, and open the printed URL on your laptop.
 
-
 ## API
 
 ### read(path[, options])
