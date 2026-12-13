@@ -1,3 +1,11 @@
+2026.12.13, v4.14.1
+
+fix:
+- 1fa938e redzip: bin
+
+feature:
+- 3bcba9a redzip: cli: add
+
 2026.12.12, v4.14.0
 
 feature:
