@@ -517,15 +517,6 @@ Follow these rules:
 - To copy a file from one account to another, read it from one `.gdrive` path. Write it to
   the other `.gdrive` path. There is no direct server-side copy.
 
-## Related
-
-- [readify](https://github.com/coderaiser/readify "readify") - read directory content with file attributes: size, date, owner, mode
-- [readbox](https://github.com/coderaiser/readbox "readbox") - read file or directory from `dropbox`
-
-## License
-
-MIT
-
 ## CLI
 
 ### Examples
@@ -563,3 +554,12 @@ ssh -L 1337:localhost:1337 user@your-vps
 
 (match the port to `REDZIP_PORT` if you set one). Then run `redzip connect hello.dropbox` on
 the VPS as usual, and open the printed URL on your laptop.
+
+## Related
+
+- [readify](https://github.com/coderaiser/readify "readify") - read directory content with file attributes: size, date, owner, mode
+- [readbox](https://github.com/coderaiser/readbox "readbox") - read file or directory from `dropbox`
+
+## License
+
+MIT
