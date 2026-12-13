@@ -519,6 +519,41 @@ Follow these rules:
 
 ## CLI
 
+### Install
+
+```
+npm i redzip -g
+```
+
+### Usage
+
+```
+Usage: redzip <command> <path>
+
+Commands: 
+   read <path>    read a file, or list a directory, inside or outside an archive
+   write <path>   write stdin to <path>
+   remove <path>  remove <path>
+   connect <path> run OAuth for an existing .dropbox/.gdrive file, in place
+
+Options: 
+   --help, -h     show help
+   --version, -v  show version
+```
+
+`read`, `write` and `remove` work both on plain paths and on paths inside an archive, the
+same way the rest of this README does:
+
+```
+redzip read hello.zip/a.txt
+cat package.json | redzip write hello.tar/abc/readme.txt
+redzip remove hello.rar/abc/readme.txt
+```
+
+`write` cannot create an archive that does not already exist — `hello.tar`, `hello.zip` and
+`hello.rar` themselves have to exist first; only paths *inside* an existing archive are
+created or overwritten.
+
 ### Examples
 
 `connect` fills in a `.dropbox`/`.gdrive` file you've already started. Create the file first

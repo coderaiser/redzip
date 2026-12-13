@@ -3,6 +3,9 @@
   "version": "4.14.0",
   "type": "module",
   "main": "lib/redzip.js",
+  "bin": {
+    "redzip": "bin/redzip.js"
+  },
   "imports": {
     "#mock-file": "./test/mock-file.js",
     "#dropbox/auth": "./lib/dropbox/auth/index.js",
@@ -46,6 +49,7 @@
     "pullout": "^6.1.0",
     "readify": "^11.0.0",
     "readzip": "^3.0.0",
+    "redstd": "^1.1.0",
     "tar-stream": "^3.3.0",
     "totalist": "^3.0.1",
     "trammel": "^6.0.0",
@@ -53,6 +57,7 @@
     "try-to-catch": "^4.0.4",
     "unbzip2-stream": "^1.4.3",
     "wraptile": "^3.0.0",
+    "yargs-parser": "^22.0.0",
     "yauzl": "^3.1.2",
     "yazl": "^3.3.1"
   },

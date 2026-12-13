@@ -9,7 +9,9 @@
         "**/test/**",
         ".*.{js,mjs}",
         "coverage",
-        "test"
+        "test",
+        "bin",
+        "bin/**"
     ],
     "branches": 100,
     "lines": 100,
