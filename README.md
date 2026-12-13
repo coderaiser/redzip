@@ -525,3 +525,41 @@ Follow these rules:
 ## License
 
 MIT
+
+## CLI
+
+### Examples
+
+`connect` fills in a `.dropbox`/`.gdrive` file you've already started. Create the file first
+with your own app's credentials — Dropbox doesn't allow a shared app key (every connection
+would compete for the same rate limit), so there's no default to fall back on:
+
+```
+echo '{"client_id": "your-dropbox-app-key"}' > hello.dropbox
+redzip connect hello.dropbox
+```
+
+`connect` opens your browser for the provider's consent screen, catches the redirect on
+`http://localhost:1337` (override with `REDZIP_PORT`), and writes the resulting
+`refresh_token` into `hello.dropbox` itself — your `client_id` stays, nothing else is
+overwritten. Register your own app once per provider:
+
+- Dropbox: [dropbox.com/developers/apps](https://www.dropbox.com/developers/apps), "Scoped access", redirect URI `http://localhost:1337/`.
+- Google Drive: [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials), "Desktop app" OAuth client — a `.gdrive` file needs both `client_id` and `client_secret`:
+
+```
+echo '{"client_id": "...", "client_secret": "..."}' > world.gdrive
+redzip connect world.gdrive
+```
+
+Running `connect` over SSH, on a VPS with no browser: `connect` always prints the
+authorization URL to the console, so copy it into a browser on your own machine even if
+nothing opens automatically. Before running `connect`, forward the callback port over the
+same SSH connection, so your browser's redirect reaches the VPS:
+
+```
+ssh -L 1337:localhost:1337 user@your-vps
+```
+
+(match the port to `REDZIP_PORT` if you set one). Then run `redzip connect hello.dropbox` on
+the VPS as usual, and open the printed URL on your laptop.

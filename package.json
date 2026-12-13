@@ -4,7 +4,10 @@
   "type": "module",
   "main": "lib/redzip.js",
   "imports": {
-    "#mock-file": "./test/mock-file.js"
+    "#mock-file": "./test/mock-file.js",
+    "#dropbox/auth": "./lib/dropbox/auth/index.js",
+    "#gdrive/auth": "./lib/gdrive/auth/index.js",
+    "#oauth/server": "./lib/oauth/server/index.js"
   },
   "description": "work with files inside archives like with regular files",
   "author": "",
@@ -33,10 +36,12 @@
     "@cloudcmd/sortify": "^3.1.0",
     "@googleapis/drive": "^28.0.0",
     "bzip2-wasm": "^1.0.1",
+    "dropbox": "^10.66.0",
     "ext2fs": "^4.2.5",
     "fatfs-wasm": "^4.0.0",
     "format-io": "^2.0.0",
     "once": "^1.4.0",
+    "open": "^11.0.4",
     "pipe-io": "^5.1.0",
     "pullout": "^6.1.0",
     "readify": "^11.0.0",
