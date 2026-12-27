@@ -45,6 +45,7 @@
     "format-io": "^2.0.0",
     "once": "^1.4.0",
     "open": "^11.0.4",
+    "pg": "^8.23.1",
     "pipe-io": "^5.1.0",
     "pullout": "^6.1.0",
     "readify": "^11.0.0",
@@ -83,7 +84,8 @@
     "zip",
     "fat",
     "dropbox",
-    "gdrive"
+    "gdrive",
+    "postgres"
   ],
   "engines": {
     "node": ">=22"

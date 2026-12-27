@@ -10,7 +10,7 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip, tar, tar.gz, tar.bz2, and rar archives. Work with FAT and ext2/3/4 images (`.img`, `.fat`, `.ext2`). Work with a Dropbox account (`.dropbox`). Work with a Google Drive account (`.gdrive`). Use each one like a regular file or a regular directory.
+Work with zip, tar, tar.gz, tar.bz2, and rar archives. Work with FAT and ext2/3/4 images (`.img`, `.fat`, `.ext2`). Work with a Dropbox account (`.dropbox`). Work with a Google Drive account (`.gdrive`). Work with a Postgres database (`.postgres`). Use each one like a regular file or a regular directory.
 
 Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/disk.ext2/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt`, `/home/user/hello.rar/file.txt`, `/home/user/work.dropbox/file.txt`, and `/home/user/work.gdrive/file.txt`.
 
@@ -583,6 +583,100 @@ Follow these rules:
   client leaves first. A client gets a new access token when the old one expires.
 - To copy a file from one account to another, read it from one `.gdrive` path. Write it to
   the other `.gdrive` path. There is no direct server-side copy.
+
+## Postgres
+
+A path with a `.postgres` file in it shows a database as a directory tree. Each row is one JSON
+file. Use `read`, `readSize`, `readStat`, `write`, `remove`, and `list` the same way as for
+the other backends.
+
+### Configuration
+
+The `.postgres` file is the mount point. It holds JSON:
+
+```json
+{
+    "url": "postgres://user:pass@localhost:5432/app",
+    "schema": "public",
+    "limit": 100,
+    "readonly": false,
+    "names": {
+        "users": "email",
+        "active-users": "email"
+    },
+    "dirs": {
+        "user-posts": {
+            "name": "post_id",
+            "read": "SELECT p.id AS post_id, u.email, p.title, p.user_id FROM users u JOIN posts p ON p.user_id = u.id",
+            "create": "INSERT INTO posts (id, user_id, title) VALUES (:post_id, :user_id, :title)",
+            "write": "UPDATE posts SET title = :title WHERE id = :post_id",
+            "remove": "DELETE FROM posts WHERE id = :post_id"
+        }
+    }
+}
+```
+
+| Key | Required | Default | Function |
+|---|---|---|---|
+| `url` | yes | | Connection string |
+| `schema` | no | `public` | Schema to show |
+| `limit` | no | `100` | Page size, a positive integer |
+| `readonly` | no | `false` | If `true`, `write` and `remove` throw `EROFS` |
+| `names` | no | `{}` | File name column for a table or view |
+| `dirs` | no | `{}` | Directories that SQL defines |
+
+Each `dirs` item needs `name` and `read`. `create`, `write` and `remove` are optional.
+
+### Directory tree
+
+```
+work.postgres/
+    users/                      table
+        ivan@example.com.json
+        offset/
+            100/                rows 101 to 200
+            200/
+    active-users/               view
+    user-posts/                 dirs item
+```
+
+A file name comes from the column in `names`, or from the primary key. The values of a composite
+key are joined with `,`. In a value, `%`, `/` and `,` are written as `%25`, `%2F` and `%2C`. A
+table or view without a name column is an empty directory.
+
+### Example
+
+```js
+import {Readable} from 'node:stream';
+import {read, write} from 'redzip';
+import {pullout} from 'pullout';
+
+const path = '/home/coderaiser/work.postgres/users/ivan@example.com.json';
+const user = JSON.parse(await pullout(await read(path)));
+
+await write(path, Readable.from(JSON.stringify({
+    ...user,
+    name: 'Ivan',
+})));
+```
+
+Follow these rules:
+
+- The `.postgres` file holds a password. Set its permissions to `600`. `redzip` does not
+  change them for you.
+- The SQL in `dirs` runs with the rights of the database user.
+- For production, use `readonly: true` and a read-only database role.
+- `redzip` never creates, changes or removes a table or a column.
+
+Limits:
+
+- There is no rename operation.
+- A row can move to a different page after an insert or delete.
+- High offsets are slow.
+- A write can replace a change that a different user made after you read the file.
+- A JSON number larger than the JavaScript safe integer loses precision inside `json` and `jsonb`.
+- A page can use much memory if rows are large.
+- You cannot create a row by name in a `GENERATED ALWAYS` identity column. Postgres returns an error.
 
 ## Related
 

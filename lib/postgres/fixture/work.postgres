@@ -1,0 +1,17 @@
+{
+    "url": "postgres://user:pass@localhost:5432/app",
+    "schema": "public",
+    "limit": 2,
+    "names": {
+        "active-users": "email"
+    },
+    "dirs": {
+        "user-posts": {
+            "name": "post_id",
+            "read": "SELECT p.id AS post_id, u.email, p.title, p.user_id FROM users u JOIN posts p ON p.user_id = u.id;",
+            "create": "INSERT INTO posts (id, user_id, title) VALUES (:post_id, :user_id, :title)",
+            "write": "UPDATE posts SET title = :title WHERE id = :post_id",
+            "remove": "DELETE FROM posts WHERE id = :post_id"
+        }
+    }
+}
