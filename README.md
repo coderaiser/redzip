@@ -10,9 +10,29 @@
 [CoverageURL]: https://coveralls.io/github/coderaiser/redzip?branch=master
 [CoverageIMGURL]: https://coveralls.io/repos/coderaiser/redzip/badge.svg?branch=master&service=github
 
-Work with zip, tar, tar.gz, tar.bz2, and rar archives. Work with FAT and ext2/3/4 images (`.img`, `.fat`, `.ext2`). Work with a Dropbox account (`.dropbox`). Work with a Google Drive account (`.gdrive`). Work with a Postgres database (`.postgres`). Use each one like a regular file or a regular directory.
+Work with:
 
-Supported path patterns: `/home/user/hello.zip/readme.md` and `/home/user/disk.fat/file.txt`, `/home/user/disk.ext2/file.txt`, `/home/user/hello.tar/file.txt` `/home/user/hello.tar.gz/file.txt`, `/home/user/hello.tar.bz2/file.txt`, `/home/user/hello.rar/file.txt`, `/home/user/work.dropbox/file.txt`, and `/home/user/work.gdrive/file.txt`.
+- zip, tar, tar.gz, tar.bz2, and rar archives;
+- FAT and ext2/3/4 images (`.img`, `.fat`, `.ext2`);
+- a Dropbox account (`.dropbox`);
+- a Google Drive account (`.gdrive`);
+- a Postgres database (`.postgres`).
+
+Use each one like a regular file or a regular directory.
+
+Supported path patterns:
+
+- `/home/user/hello.zip/readme.md`
+- `/home/user/disk.img/file.txt`
+- `/home/user/disk.fat/file.txt`
+- `/home/user/disk.ext2/file.txt`
+- `/home/user/hello.tar/file.txt`
+- `/home/user/hello.tar.gz/file.txt`
+- `/home/user/hello.tar.bz2/file.txt`
+- `/home/user/hello.rar/file.txt`
+- `/home/user/work.dropbox/file.txt`
+- `/home/user/work.gdrive/file.txt`
+- `/home/user/work.postgres/users/ivan@example.com.json`
 
 ## Install
 
