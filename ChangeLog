@@ -1,3 +1,12 @@
+2026.12.27, v4.15.0
+
+fix:
+- 445162e redzip: dropbox: get-token
+- d1c6049 redzip: help: < -> [
+
+feature:
+- 277f089 redzip: postgres: add backend
+
 2026.12.13, v4.14.1
 
 fix:
